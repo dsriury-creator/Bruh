@@ -19,6 +19,11 @@ jobs:
       - name: SDK do Android
         uses: android-actions/setup-android@v3
 
+      - name: Aceitar licenças e instalar os pacotes do SDK
+        run: |
+          yes | sdkmanager --licenses || true
+          sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+
       - name: Gradle
         uses: gradle/actions/setup-gradle@v4
 
