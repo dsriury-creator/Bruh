@@ -18,6 +18,18 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Achar a pasta do projeto
+        run: |
+          S=$(find . -name settings.gradle -not -path './.git/*' | head -1)
+          if [ -z "$S" ]; then
+            echo "ERRO: nenhum settings.gradle no repositório. Arquivos que existem:"
+            find . -not -path './.git/*' -type f | head -60
+            exit 1
+          fi
+          DIR=$(dirname "$S")
+          echo "Projeto em: $DIR"
+          echo "PROJ_DIR=$DIR" >> "$GITHUB_ENV"
+
       - name: Licenças e pacotes do SDK
         run: |
           SDKMANAGER="$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
@@ -30,11 +42,12 @@ jobs:
           gradle-version: '8.9'
 
       - name: Build debug APK
+        working-directory: ${{ env.PROJ_DIR }}
         run: gradle assembleDebug
 
       - name: Subir o APK gerado
         uses: actions/upload-artifact@v4
         with:
           name: BRPCheatModule-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
+          path: ${{ env.PROJ_DIR }}/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
