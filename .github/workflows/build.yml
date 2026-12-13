@@ -7,6 +7,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
     steps:
       - uses: actions/checkout@v4
 
@@ -16,16 +18,16 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: SDK do Android
-        uses: android-actions/setup-android@v3
-
-      - name: Aceitar licenças e instalar os pacotes do SDK
+      - name: Licenças e pacotes do SDK
         run: |
-          yes | sdkmanager --licenses || true
-          sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+          SDKMANAGER="$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --licenses > /dev/null || true
+          "$SDKMANAGER" "platform-tools" "platforms;android-34" "build-tools;34.0.0"
 
       - name: Gradle
         uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
 
       - name: Build debug APK
         run: gradle assembleDebug
@@ -35,3 +37,4 @@ jobs:
         with:
           name: BRPCheatModule-debug-apk
           path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
